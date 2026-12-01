@@ -406,12 +406,47 @@ public final class VillagerManager {
         if (rawName == null || rawName.isBlank()) {
             return null;
         }
-        String normalized = rawName.trim().toLowerCase(Locale.ROOT);
-        if (normalized.startsWith("minecraft:")) {
-            normalized = normalized.substring("minecraft:".length());
+
+        String cleaned = rawName.trim().toLowerCase(Locale.ROOT);
+        if (cleaned.startsWith("minecraft:")) {
+            cleaned = cleaned.substring("minecraft:".length());
         }
-        normalized = normalized.replace('_', '.');
-        NamespacedKey key = NamespacedKey.minecraft(normalized);
-        return Registry.SOUNDS.get(key);
+
+        // 1. Přímý klíč (např. entity.experience_orb.pickup)
+        NamespacedKey directKey = NamespacedKey.minecraft(cleaned);
+        Sound directSound = Registry.SOUNDS.get(directKey);
+        if (directSound != null) {
+            return directSound;
+        }
+
+        // 2. Z podtržítek na tečky (např. ENTITY_EXPERIENCE_ORB_PICKUP -> entity.experience.orb.pickup)
+        String dotted = cleaned.replace('_', '.');
+        Sound dottedSound = Registry.SOUNDS.get(NamespacedKey.minecraft(dotted));
+        if (dottedSound != null) {
+            return dottedSound;
+        }
+
+        // 3. Typický formát u entity/block/ui/item zvuků: první tečka zůstane, další podtržítka se změní na tečku
+        int firstDot = dotted.indexOf('.');
+        if (firstDot > 0) {
+            String prefix = dotted.substring(0, firstDot + 1);
+            String rest = dotted.substring(firstDot + 1).replace('.', '_');
+            Sound altSound = Registry.SOUNDS.get(NamespacedKey.minecraft(prefix + rest));
+            if (altSound != null) {
+                return altSound;
+            }
+        }
+
+        // 4. Záložní pokus přes případnou metodu Sound.valueOf(String) v aktuálním API
+        try {
+            Method valueOfMethod = Sound.class.getMethod("valueOf", String.class);
+            Object result = valueOfMethod.invoke(null, rawName.trim().toUpperCase(Locale.ROOT).replace('.', '_'));
+            if (result instanceof Sound s) {
+                return s;
+            }
+        } catch (Throwable ignored) {
+        }
+
+        return null;
     }
 }
