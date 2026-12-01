@@ -20,7 +20,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.permissions.PermissionAttachment;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.RegisteredServiceProvider;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
@@ -109,6 +111,15 @@ public final class VillagerManager {
             return true;
         }
 
+        String type = priceSec.getString("type", "ITEM").trim().toUpperCase(Locale.ROOT);
+        return switch (type) {
+            case "XP" -> consumeXpCost(player, priceSec);
+            case "VAULT" -> consumeVaultCost(player, priceSec);
+            default -> consumeItemCost(player, priceSec);
+        };
+    }
+
+    private boolean consumeItemCost(Player player, ConfigurationSection priceSec) {
         String matSpec = priceSec.getString("material", "AIR");
         int requiredAmount = Math.max(1, priceSec.getInt("amount", 1));
         ItemStack requiredItem = itemBuilder.resolveBaseItem(matSpec, 1);
@@ -146,6 +157,80 @@ public final class VillagerManager {
         }
         player.getInventory().setContents(contents);
         return true;
+    }
+
+    private boolean consumeXpCost(Player player, ConfigurationSection priceSec) {
+        int amount = Math.max(1, priceSec.getInt("amount", 1));
+        String xpMode = priceSec.getString("xp-mode", "LEVELS").trim().toUpperCase(Locale.ROOT);
+
+        if ("POINTS".equals(xpMode)) {
+            int currentPoints = player.calculateTotalExperiencePoints();
+            if (currentPoints < amount) {
+                textUtil.send(player, "messages.not-enough-reset-xp", Map.of(
+                        "{amount}", String.valueOf(amount),
+                        "{mode}", "XP"
+                ));
+                return false;
+            }
+            player.giveExp(-amount);
+            return true;
+        } else {
+            if (player.getLevel() < amount) {
+                textUtil.send(player, "messages.not-enough-reset-xp", Map.of(
+                        "{amount}", String.valueOf(amount),
+                        "{mode}", "levelů"
+                ));
+                return false;
+            }
+            player.setLevel(player.getLevel() - amount);
+            return true;
+        }
+    }
+
+    private boolean consumeVaultCost(Player player, ConfigurationSection priceSec) {
+        double amount = Math.max(0.0, priceSec.getDouble("amount", 0.0));
+        if (amount <= 0.0) {
+            return true;
+        }
+
+        Object economy = getVaultEconomyProvider();
+        if (economy == null) {
+            textUtil.send(player, "messages.vault-not-available");
+            return false;
+        }
+
+        try {
+            Method hasMethod = economy.getClass().getMethod("has", org.bukkit.OfflinePlayer.class, double.class);
+            boolean hasEnough = (boolean) hasMethod.invoke(economy, player, amount);
+            if (!hasEnough) {
+                textUtil.send(player, "messages.not-enough-reset-money", Map.of(
+                        "{amount}", String.valueOf(amount)
+                ));
+                return false;
+            }
+
+            Method withdrawMethod = economy.getClass().getMethod("withdrawPlayer", org.bukkit.OfflinePlayer.class, double.class);
+            Object response = withdrawMethod.invoke(economy, player, amount);
+            Method transactionSuccess = response.getClass().getMethod("transactionSuccess");
+            return (boolean) transactionSuccess.invoke(response);
+        } catch (Throwable ex) {
+            plugin.getLogger().warning("Chyba při komunikaci s Vault ekonomikou: " + ex.getMessage());
+            textUtil.send(player, "messages.vault-not-available");
+            return false;
+        }
+    }
+
+    private Object getVaultEconomyProvider() {
+        if (!Bukkit.getPluginManager().isPluginEnabled("Vault")) {
+            return null;
+        }
+        try {
+            Class<?> economyClass = Class.forName("net.milkbowl.vault.economy.Economy");
+            RegisteredServiceProvider<?> rsp = Bukkit.getServicesManager().getRegistration(economyClass);
+            return rsp != null ? rsp.getProvider() : null;
+        } catch (Throwable ex) {
+            return null;
+        }
     }
 
     public void executeResetCommands(Player player) {
