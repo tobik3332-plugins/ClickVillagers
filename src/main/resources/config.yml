@@ -23,6 +23,9 @@ messages:
   trades-reset-success: "{prefix}&aNabídky vesničana byly úspěšně resetovány."
   trades-locked-cannot-reset: "{prefix}&cTento vesničan má uzamčené obchody! Pro reset je nejprve odemkni."
   not-enough-reset-price: "{prefix}&cNemáš dostatek prostředků pro resetování obchodů (&f{amount}x {item}&c)."
+  not-enough-reset-xp: "{prefix}&cNemáš dostatek XP pro resetování obchodů (&f{amount} {mode}&c)."
+  not-enough-reset-money: "{prefix}&cNemáš dostatek peněz pro resetování obchodů (&f{amount}&c)."
+  vault-not-available: "{prefix}&cVault ekonomika není na serveru dostupná."
   villager-locked: "{prefix}&eObchody vesničana byly &cUZAMČENY&e."
   villager-unlocked: "{prefix}&eObchody vesničana byly &aODEMČENY&e."
   cannot-pickup-baby: "{prefix}&cMalé vesničany nelze sebrat."
@@ -35,11 +38,16 @@ settings:
   # Zda má Shift + Pravé kliknutí na vesničana rovněž umožnit jeho sebrání (pokud má hráč clickvillagers.pickup)
   shift-right-click-pickup: true
 
-  # Cena za resetování obchodů (pokud nechceš žádnou cenu, nastav enabled: false nebo material: "AIR")
+  # Cena za resetování obchodů:
+  #   type: "ITEM"  -> bere item z inventáře (podporuje i nexo-<id>)
+  #   type: "XP"    -> bere XP (xp-mode: "LEVELS" pro levely nebo "POINTS" pro celkové XP body)
+  #   type: "VAULT" -> bere peníze přes Vault ekonomiku (amount může být i desetinné číslo, např. 250.0)
   reset-price:
     enabled: false
+    type: "ITEM"
     material: "EMERALD"
     amount: 1
+    xp-mode: "LEVELS"
 
   # Příkazy vykonané při úspěšném resetu vesničana s oprávněním konzole (bez plnění konzole).
   # Lze použít placeholder %player%. Např.:
