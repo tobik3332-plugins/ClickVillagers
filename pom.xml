@@ -22,10 +22,6 @@
             <id>papermc</id>
             <url>https://repo.papermc.io/repository/maven-public/</url>
         </repository>
-        <repository>
-            <id>nexomc</id>
-            <url>https://repo.nexomc.com/releases</url>
-        </repository>
     </repositories>
 
     <dependencies>
@@ -33,12 +29,6 @@
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
             <version>26.3.build.223-stable</version>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.nexomc</groupId>
-            <artifactId>nexo</artifactId>
-            <version>1.1.0</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>
