@@ -2,7 +2,6 @@ package cz.clickvillagers.util;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
-import com.nexomc.nexo.api.NexoItems;
 import cz.clickvillagers.ClickVillagersPlugin;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -13,6 +12,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
+import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -68,10 +68,17 @@ public final class ItemBuilder {
             return null;
         }
         try {
-            var builder = NexoItems.itemFromId(nexoId);
-            return builder != null ? builder.build() : null;
+            Class<?> nexoItemsClass = Class.forName("com.nexomc.nexo.api.NexoItems");
+            Method itemFromIdMethod = nexoItemsClass.getMethod("itemFromId", String.class);
+            Object itemBuilderObj = itemFromIdMethod.invoke(null, nexoId);
+            if (itemBuilderObj == null) {
+                return null;
+            }
+            Method buildMethod = itemBuilderObj.getClass().getMethod("build");
+            Object built = buildMethod.invoke(itemBuilderObj);
+            return built instanceof ItemStack stack ? stack : null;
         } catch (Throwable ex) {
-            plugin.getLogger().warning("Chyba při načítání Nexo itemu '" + nexoId + "': " + ex.getMessage());
+            plugin.getLogger().warning("Nepodařilo se načíst Nexo item '" + nexoId + "': " + ex.getMessage());
             return null;
         }
     }
