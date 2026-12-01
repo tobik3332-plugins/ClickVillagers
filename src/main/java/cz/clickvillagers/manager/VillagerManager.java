@@ -6,15 +6,18 @@ import cz.clickvillagers.util.TextUtil;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.Sound;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MerchantRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.permissions.PermissionAttachment;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -101,6 +104,83 @@ public final class VillagerManager {
         return recipe;
     }
 
+    public boolean consumeResetCostIfNeeded(Player player) {
+        ConfigurationSection costSec = plugin.getConfig().getConfigurationSection("settings.reset-cost");
+        if (costSec == null || !costSec.getBoolean("enabled", false)) {
+            return true;
+        }
+
+        String matSpec = costSec.getString("material", "AIR");
+        int requiredAmount = Math.max(1, costSec.getInt("amount", 1));
+        ItemStack requiredItem = itemBuilder.resolveBaseItem(matSpec, 1);
+        if (requiredItem.getType() == Material.AIR) {
+            return true;
+        }
+
+        int totalMatching = 0;
+        for (ItemStack content : player.getInventory().getContents()) {
+            if (content != null && !content.getType().isAir() && content.isSimilar(requiredItem)) {
+                totalMatching += content.getAmount();
+            }
+        }
+
+        if (totalMatching < requiredAmount) {
+            String itemDisplay = matSpec;
+            textUtil.send(player, "messages.not-enough-reset-cost", Map.of(
+                    "{amount}", String.valueOf(requiredAmount),
+                    "{item}", itemDisplay
+            ));
+            return false;
+        }
+
+        int remaining = requiredAmount;
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int i = 0; i < contents.length && remaining > 0; i++) {
+            ItemStack current = contents[i];
+            if (current != null && !current.getType().isAir() && current.isSimilar(requiredItem)) {
+                int take = Math.min(remaining, current.getAmount());
+                current.setAmount(current.getAmount() - take);
+                if (current.getAmount() <= 0) {
+                    contents[i] = null;
+                }
+                remaining -= take;
+            }
+        }
+        player.getInventory().setContents(contents);
+        return true;
+    }
+
+    public void executeResetCommands(Player player) {
+        List<String> commands = plugin.getConfig().getStringList("settings.reset-commands");
+        if (commands.isEmpty()) {
+            return;
+        }
+
+        CommandSender elevatedSender = Bukkit.createCommandSender(feedback -> {
+            // Tichý sender: záměrně nevypisuje zprávy do konzole, aby ji neplnil
+        });
+        elevatedSender.setOp(true);
+        PermissionAttachment attachment = elevatedSender.addAttachment(plugin);
+        attachment.setPermission("*", true);
+
+        try {
+            for (String rawCmd : commands) {
+                if (rawCmd == null || rawCmd.isBlank()) {
+                    continue;
+                }
+                String parsedCmd = rawCmd.replace("%player%", player.getName()).trim();
+                if (parsedCmd.startsWith("/")) {
+                    parsedCmd = parsedCmd.substring(1);
+                }
+                if (!parsedCmd.isEmpty()) {
+                    Bukkit.dispatchCommand(elevatedSender, parsedCmd);
+                }
+            }
+        } finally {
+            elevatedSender.removeAttachment(attachment);
+        }
+    }
+
     public boolean resetVillagerTrades(Villager villager) {
         if (isLocked(villager)) {
             return false;
@@ -184,7 +264,6 @@ public final class VillagerManager {
             return false;
         }
 
-        // Vždy Plain typ vzhledu dle požadavku
         villager.setVillagerType(Villager.Type.PLAINS);
         villager.spawnAt(spawnLocation);
         return true;
@@ -236,12 +315,8 @@ public final class VillagerManager {
         NamespacedKey key = NamespacedKey.minecraft(soundName.toLowerCase(Locale.ROOT).replace('_', '.'));
         Sound sound = Registry.SOUNDS.get(key);
         if (sound == null) {
-            try {
-                sound = Sound.valueOf(soundName.toUpperCase(Locale.ROOT));
-            } catch (IllegalArgumentException ignored) {
-                plugin.getLogger().warning("Neplatný zvuk v config.yml: " + soundName);
-                return;
-            }
+            plugin.getLogger().warning("Neplatný zvuk v config.yml: " + soundName);
+            return;
         }
         player.playSound(player.getLocation(), sound, volume, pitch);
     }
