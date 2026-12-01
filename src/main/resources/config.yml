@@ -1,0 +1,265 @@
+# ==============================================================================
+#                        ClickVillagers - Configuration
+# ==============================================================================
+# Podpora barev:
+#   - Defaultně jsou zapnuté klasické '&' kódy (&a, &l, &c...)
+#   - Volitelně lze zapnout HEX (&#RRGGBB nebo <#RRGGBB>) a MiniMessage (<green>, <gradient:...>)
+#   - U všech položek v GUI i itemů je automaticky vypnutý výchozí kurzívní (italic) font.
+#
+# Podpora Nexo itemů:
+#   - Kdekoliv v poli 'material' můžeš napsat: nexo-<nexo_id> (např. nexo-reset_coin)
+# ==============================================================================
+
+formatting:
+  legacy-ampersand: true
+  hex: false
+  minimessage: false
+
+messages:
+  prefix: "&8[&aClickVillagers&8] &r"
+  no-permission: "{prefix}&cNa tuto akci nemáš oprávnění."
+  player-only: "{prefix}&cTento příkaz může použít pouze hráč."
+  reloaded: "{prefix}&aKonfigurace byla úspěšně znovu načtena."
+  usage-main: "{prefix}&ePoužití: &f/clickvillagers reload"
+  no-villager-in-sight: "{prefix}&cNedíváš se na žádného vesničana (max. {distance} bloků)."
+  villager-picked-up: "{prefix}&aSebral jsi vesničana (&f{profession}&a) do inventáře."
+  villager-placed: "{prefix}&aPoložil jsi vesničana (&f{profession}&a)."
+  inventory-full: "{prefix}&cMáš plný inventář! Vesničana nelze sebrat."
+  trades-reset-success: "{prefix}&aNabídky vesničana byly úspěšně resetovány."
+  trades-locked-cannot-reset: "{prefix}&cTento vesničan má uzamčené obchody! Pro reset je nejprve odemkni."
+  villager-locked: "{prefix}&eObchody vesničana byly &cUZAMČENY&e."
+  villager-unlocked: "{prefix}&eObchody vesničana byly &aODEMČENY&e."
+  cannot-pickup-baby: "{prefix}&cMalé vesničany nelze sebrat."
+
+settings:
+  # Maximální vzdálenost v blocích, na kterou příkaz /villager najde vesničana
+  look-distance: 6.0
+  # Povolit sebrání malého vesničana (baby villager)
+  allow-baby-pickup: false
+  # Zda má Shift + Pravé kliknutí na vesničana rovněž umožnit jeho sebrání (pokud má hráč clickvillagers.pickup)
+  shift-right-click-pickup: true
+
+# ==============================================================================
+# Reset Trade přímo v obchodním menu vesničana (vždy úplně spodní položka)
+# ==============================================================================
+reset-trade:
+  enabled: true
+  # 1. vstupní slot (levý)
+  ingredient-1:
+    material: "BARRIER"
+    amount: 1
+    name: "&c&lResetovat obchody"
+    lore-unlocked:
+      - "&7Klikni pro okamžité obnovení"
+      - "&7všech obchodních nabídek vesničana."
+      - ""
+      - "&aStav: &lODEMČENO"
+      - "&eKlikni pro reset!"
+    lore-locked:
+      - "&7Obchody tohoto vesničana jsou"
+      - "&7momentálně uzamčeny."
+      - ""
+      - "&cStav: &lUZAMČENO"
+      - "&7Pro reset je nejprve odemkni."
+    lore-no-permission:
+      - "&cNemáš oprávnění resetovat"
+      - "&cobchody tohoto vesničana."
+  # 2. vstupní slot (prostřední - pro vypnutí nastav material: "AIR")
+  ingredient-2:
+    material: "AIR"
+    amount: 1
+    name: "&7"
+    lore: []
+  # Výstupní slot (pravý - po kliknutí nevydá žádný item, ale provede reset)
+  result:
+    material: "BARRIER"
+    amount: 1
+    name: "&c&lResetovat obchody"
+    lore-unlocked:
+      - "&7Klikni na tento obchod pro"
+      - "&7resetování nabídek vesničana."
+      - ""
+      - "&aStav: &lODEMČENO"
+    lore-locked:
+      - "&7Nelze resetovat, obchody"
+      - "&7jsou uzamčené."
+      - ""
+      - "&cStav: &lUZAMČENO"
+    lore-no-permission:
+      - "&cNemáš oprávnění resetovat obchody."
+  sound:
+    enabled: true
+    # Název Minecraft zvuku (např. UI_BUTTON_CLICK, ENTITY_EXPERIENCE_ORB_PICKUP, BLOCK_ANVIL_USE)
+    type: "ENTITY_EXPERIENCE_ORB_PICKUP"
+    volume: 1.0
+    pitch: 1.2
+
+# ==============================================================================
+# GUI pro příkaz /villager (plně upravitelné)
+# ==============================================================================
+villager-gui:
+  title: "&8Správa vesničana &7({profession})"
+  size: 27
+  filler:
+    enabled: true
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+  items:
+    reset:
+      enabled: true
+      slot: 11
+      material: "SUNFLOWER"
+      name: "&e&lResetovat obchody"
+      lore-unlocked:
+        - "&7Resetuje aktuální nabídky vesničana."
+        - ""
+        - "&aStav obchodů: &lODEMČENO"
+        - "&eKlikni pro reset!"
+      lore-locked:
+        - "&7Obchody jsou uzamčené."
+        - "&7Nejprve je odemkni tlačítkem vedle."
+        - ""
+        - "&cStav obchodů: &lUZAMČENO"
+      lore-no-permission:
+        - "&cNemáš oprávnění (clickvillagers.reset)."
+      sound:
+        enabled: true
+        type: "ENTITY_EXPERIENCE_ORB_PICKUP"
+        volume: 1.0
+        pitch: 1.2
+    lock:
+      enabled: true
+      slot: 13
+      material-unlocked: "LIME_DYE"
+      material-locked: "RED_DYE"
+      name-unlocked: "&a&lObchody: ODEMČENÉ"
+      name-locked: "&c&lObchody: UZAMČENÉ"
+      lore-unlocked:
+        - "&7Obchody lze nyní resetovat."
+        - "&7Stále se normálně doplňují"
+        - "&7a hráči mohou obchodovat."
+        - ""
+        - "&eKlikni pro UZAMČENÍ obchodů."
+      lore-locked:
+        - "&7Obchody jsou chráněny proti resetu"
+        - "&7a nezmění se ani při zničení stolku."
+        - "&7Doplňování zásob funguje normálně."
+        - ""
+        - "&eKlikni pro ODEMČENÍ obchodů."
+      sound:
+        enabled: true
+        type: "BLOCK_LEVER_CLICK"
+        volume: 1.0
+        pitch: 1.0
+    pickup:
+      enabled: true
+      slot: 15
+      material: "CHEST"
+      name: "&b&lSebrat vesničana"
+      lore:
+        - "&7Uloží tohoto vesničana jako"
+        - "&7hlavu do tvého inventáře."
+        - ""
+        - "&eKlikni pro sebrání!"
+      lore-no-permission:
+        - "&cNemáš oprávnění (clickvillagers.pickup)."
+      sound:
+        enabled: true
+        type: "ENTITY_ITEM_PICKUP"
+        volume: 1.0
+        pitch: 1.0
+
+# ==============================================================================
+# Nastavení hlavy sebraného vesničana v inventáři (Plain skin podle profese)
+# ==============================================================================
+# Zde si můžeš upravit název, obecné lore i specifické lore a Base64 texturu
+# pro každou profesi zvlášť (hodnoty z minecraft-heads.com -> Value / Base64).
+pickup-item:
+  name: "&eVesničan &8(&f{profession}&8)"
+  # Společné řádky lore pro všechny vesničany (lze použít {profession}, {level}, {locked})
+  lore:
+    - "&7Profese: &f{profession}"
+    - "&7Úroveň: &f{level}"
+    - "&7Stav obchodů: {locked}"
+    - ""
+    - "&aPolož na zem pro vyvolání vesničana."
+  locked-text: "&cUzamčeno"
+  unlocked-text: "&aOdemčeno"
+
+  professions:
+    NONE:
+      display-name: "Nezaměstnaný"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Základní vesničan bez profese"
+    NITWIT:
+      display-name: "Nitwit"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Nemůže získat žádnou profesi"
+    ARMORER:
+      display-name: "Zbrojíř (Armorer)"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Vyrábí brnění a štíty"
+    BUTCHER:
+      display-name: "Řezník (Butcher)"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Obchoduje s masem a jídlem"
+    CARTOGRAPHER:
+      display-name: "Kartograf (Cartographer)"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Prodává mapy pokladů a prapory"
+    CLERIC:
+      display-name: "Klerik (Cleric)"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Magické předměty a lektvary"
+    FARMER:
+      display-name: "Farmář (Farmer)"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Plodiny, chléb a zlaté mrkve"
+    FISHERMAN:
+      display-name: "Rybář (Fisherman)"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Ryby, pruty a táboráky"
+    FLETCHER:
+      display-name: "Šípař (Fletcher)"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Luky, kuše a šípy"
+    LEATHERWORKER:
+      display-name: "Koželuh (Leatherworker)"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Kožená zbroj a sedla"
+    LIBRARIAN:
+      display-name: "Knihovník (Librarian)"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Očarované knihy a jmenovky"
+    MASON:
+      display-name: "Kameník (Mason)"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Stavební bloky, křemen a terakota"
+    SHEPHERD:
+      display-name: "Pastýř (Shepherd)"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Vlna, barviva a postele"
+    TOOLSMITH:
+      display-name: "Nástrojář (Toolsmith)"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Krumpáče, sekery a lopaty"
+    WEAPONSMITH:
+      display-name: "Zbraňář (Weaponsmith)"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      extra-lore:
+        - "&8» Meče a bojové sekery"
