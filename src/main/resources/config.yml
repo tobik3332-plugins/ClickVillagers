@@ -1,19 +1,14 @@
 # ==============================================================================
 #                        ClickVillagers - Configuration
 # ==============================================================================
-# Podpora barev:
-#   - Defaultně jsou zapnuté klasické '&' kódy (&a, &l, &c...)
-#   - Volitelně lze zapnout HEX (&#RRGGBB nebo <#RRGGBB>) a MiniMessage (<green>, <gradient:...>)
+# Formátování:
+#   - Defaultně se používá '&' (&a, &l, &c...), všude lze použít i HEX (&#RRGGBB / <#RRGGBB>)
+#     a MiniMessage (<green>, <gradient:...>).
 #   - U všech položek v GUI i itemů je automaticky vypnutý výchozí kurzívní (italic) font.
 #
 # Podpora Nexo itemů:
 #   - Kdekoliv v poli 'material' můžeš napsat: nexo-<nexo_id> (např. nexo-reset_coin)
 # ==============================================================================
-
-formatting:
-  legacy-ampersand: true
-  hex: false
-  minimessage: false
 
 messages:
   prefix: "&8[&aClickVillagers&8] &r"
