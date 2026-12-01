@@ -1,0 +1,31 @@
+name: ClickVillagers
+version: '${project.version}'
+main: cz.clickvillagers.ClickVillagersPlugin
+api-version: '26.3'
+softdepend: [Nexo]
+authors: [ClickVillagers]
+description: Lightweight villager pickup, trade lock and trade reset plugin
+
+commands:
+  clickvillagers:
+    description: Main administration command for ClickVillagers
+    usage: /clickvillagers reload
+    permission: clickvillagers.admin
+  villager:
+    description: Opens management GUI for the villager you are looking at
+    usage: /villager
+    permission: clickvillager.cmd
+
+permissions:
+  clickvillagers.admin:
+    description: Allows reloading ClickVillagers configuration
+    default: op
+  clickvillagers.pickup:
+    description: Allows picking up villagers into inventory
+    default: false
+  clickvillagers.reset:
+    description: Allows resetting villager trades
+    default: false
+  clickvillager.cmd:
+    description: Allows opening villager management GUI via /villager
+    default: false
