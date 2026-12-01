@@ -48,7 +48,6 @@ public final class VillagerManager {
     }
 
     public void reload() {
-        // Žádný stav v RAM není potřeba čistit, vše se čte přímo z configu a PDC
     }
 
     public boolean isLocked(Villager villager) {
@@ -105,13 +104,13 @@ public final class VillagerManager {
     }
 
     public boolean consumeResetCostIfNeeded(Player player) {
-        ConfigurationSection costSec = plugin.getConfig().getConfigurationSection("settings.reset-cost");
-        if (costSec == null || !costSec.getBoolean("enabled", false)) {
+        ConfigurationSection priceSec = plugin.getConfig().getConfigurationSection("settings.reset-price");
+        if (priceSec == null || !priceSec.getBoolean("enabled", false)) {
             return true;
         }
 
-        String matSpec = costSec.getString("material", "AIR");
-        int requiredAmount = Math.max(1, costSec.getInt("amount", 1));
+        String matSpec = priceSec.getString("material", "AIR");
+        int requiredAmount = Math.max(1, priceSec.getInt("amount", 1));
         ItemStack requiredItem = itemBuilder.resolveBaseItem(matSpec, 1);
         if (requiredItem.getType() == Material.AIR) {
             return true;
@@ -125,10 +124,9 @@ public final class VillagerManager {
         }
 
         if (totalMatching < requiredAmount) {
-            String itemDisplay = matSpec;
-            textUtil.send(player, "messages.not-enough-reset-cost", Map.of(
+            textUtil.send(player, "messages.not-enough-reset-price", Map.of(
                     "{amount}", String.valueOf(requiredAmount),
-                    "{item}", itemDisplay
+                    "{item}", matSpec
             ));
             return false;
         }
@@ -157,7 +155,6 @@ public final class VillagerManager {
         }
 
         CommandSender elevatedSender = Bukkit.createCommandSender(feedback -> {
-            // Tichý sender: záměrně nevypisuje zprávy do konzole, aby ji neplnil
         });
         elevatedSender.setOp(true);
         PermissionAttachment attachment = elevatedSender.addAttachment(plugin);
@@ -308,16 +305,28 @@ public final class VillagerManager {
         if (soundSec == null || !soundSec.getBoolean("enabled", false)) {
             return;
         }
-        String soundName = soundSec.getString("type", "UI_BUTTON_CLICK");
+        String soundName = soundSec.getString("type", "entity.experience_orb.pickup");
         float volume = (float) soundSec.getDouble("volume", 1.0);
         float pitch = (float) soundSec.getDouble("pitch", 1.0);
 
-        NamespacedKey key = NamespacedKey.minecraft(soundName.toLowerCase(Locale.ROOT).replace('_', '.'));
-        Sound sound = Registry.SOUNDS.get(key);
+        Sound sound = resolveSound(soundName);
         if (sound == null) {
             plugin.getLogger().warning("Neplatný zvuk v config.yml: " + soundName);
             return;
         }
         player.playSound(player.getLocation(), sound, volume, pitch);
+    }
+
+    private Sound resolveSound(String rawName) {
+        if (rawName == null || rawName.isBlank()) {
+            return null;
+        }
+        String normalized = rawName.trim().toLowerCase(Locale.ROOT);
+        if (normalized.startsWith("minecraft:")) {
+            normalized = normalized.substring("minecraft:".length());
+        }
+        normalized = normalized.replace('_', '.');
+        NamespacedKey key = NamespacedKey.minecraft(normalized);
+        return Registry.SOUNDS.get(key);
     }
 }
