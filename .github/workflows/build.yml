@@ -1,0 +1,53 @@
+name: Build ClickVillagers
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Calculate dynamic build version
+        id: version
+        run: |
+          RUN_NUM=${{ github.run_number }}
+          HUNDREDS=$(( RUN_NUM / 100 ))
+          TENS=$(( (RUN_NUM / 10) % 10 ))
+          ONES=$(( RUN_NUM % 10 ))
+          VERSION="${HUNDREDS}.${TENS}.${ONES}"
+          echo "build_version=${VERSION}" >> $GITHUB_OUTPUT
+          echo "Building ClickVillagers-${VERSION}.jar (run #${RUN_NUM})"
+
+      - name: Build with Maven
+        run: mvn -B clean package -Dbuild.version=${{ steps.version.outputs.build_version }}
+
+      - name: Upload JAR Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClickVillagers-${{ steps.version.outputs.build_version }}
+          path: target/ClickVillagers-${{ steps.version.outputs.build_version }}.jar
+
+      - name: Create GitHub Release with JAR
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/heads/')
+        with:
+          tag_name: v${{ steps.version.outputs.build_version }}
+          name: ClickVillagers ${{ steps.version.outputs.build_version }}
+          files: target/ClickVillagers-${{ steps.version.outputs.build_version }}.jar
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
