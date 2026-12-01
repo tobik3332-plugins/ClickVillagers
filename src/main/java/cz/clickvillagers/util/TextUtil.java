@@ -22,19 +22,13 @@ public final class TextUtil {
     private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
 
     private final ClickVillagersPlugin plugin;
-    private boolean useAmpersand;
-    private boolean useHex;
-    private boolean useMiniMessage;
 
     public TextUtil(ClickVillagersPlugin plugin) {
         this.plugin = plugin;
-        reload();
     }
 
     public void reload() {
-        this.useAmpersand = plugin.getConfig().getBoolean("formatting.legacy-ampersand", true);
-        this.useHex = plugin.getConfig().getBoolean("formatting.hex", false);
-        this.useMiniMessage = plugin.getConfig().getBoolean("formatting.minimessage", false);
+        // Není potřeba žádný stav ani přepínač v configu
     }
 
     public Component parse(String raw) {
@@ -56,29 +50,35 @@ public final class TextUtil {
             text = text.replace(entry.getKey(), entry.getValue());
         }
 
+        text = HEX_AMPERSAND_PATTERN.matcher(text).replaceAll("<#$1>");
+        text = convertLegacyToMiniMessage(text);
+
         Component component;
-        if (useMiniMessage) {
-            if (useAmpersand) {
-                text = convertLegacyToMiniMessage(text);
-            }
-            if (useHex) {
-                text = HEX_AMPERSAND_PATTERN.matcher(text).replaceAll("<#$1>");
-            }
+        if (containsMiniMessageTags(text)) {
             component = MINI_MESSAGE.deserialize(text);
         } else {
-            if (useHex) {
-                text = translateHexToSection(text);
-            }
-            if (useAmpersand) {
-                Component parsedAmp = LEGACY_AMPERSAND.deserialize(text);
-                String withSection = LEGACY_SECTION.serialize(parsedAmp);
-                component = LEGACY_SECTION.deserialize(withSection);
-            } else {
-                component = LEGACY_SECTION.deserialize(text);
-            }
+            String withHex = translateHexToSection(rawWithPlaceholders(raw, placeholders));
+            Component parsedAmp = LEGACY_AMPERSAND.deserialize(withHex);
+            component = LEGACY_SECTION.deserialize(LEGACY_SECTION.serialize(parsedAmp));
         }
 
         return component.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
+    }
+
+    private String rawWithPlaceholders(String raw, Map<String, String> placeholders) {
+        String text = raw;
+        if (text.contains("{prefix}")) {
+            String prefix = plugin.getConfig().getString("messages.prefix", "");
+            text = text.replace("{prefix}", prefix != null ? prefix : "");
+        }
+        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
+            text = text.replace(entry.getKey(), entry.getValue());
+        }
+        return text;
+    }
+
+    private boolean containsMiniMessageTags(String input) {
+        return input.indexOf('<') != -1 && input.indexOf('>') > input.indexOf('<');
     }
 
     public List<Component> parseList(List<String> lines, Map<String, String> placeholders) {
