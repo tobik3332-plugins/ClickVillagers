@@ -6,6 +6,9 @@ on:
       - "**"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -44,6 +47,7 @@ jobs:
       - name: Create GitHub Release with JAR
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/heads/')
+        continue-on-error: true
         with:
           tag_name: v${{ steps.version.outputs.build_version }}
           name: ClickVillagers ${{ steps.version.outputs.build_version }}
