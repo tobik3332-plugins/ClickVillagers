@@ -44,9 +44,6 @@ public final class VillagerListener implements Listener {
         this.guiManager = guiManager;
     }
 
-    /**
-     * Ochrana uzamčených obchodů proti ztrátě nebo změně profese při zničení pracovního stolku.
-     */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onCareerChange(VillagerCareerChangeEvent event) {
         Villager villager = event.getEntity();
@@ -55,9 +52,6 @@ public final class VillagerListener implements Listener {
         }
     }
 
-    /**
-     * Sebrání vesničana při Shift + Pravé kliknutí (pokud je povoleno a hráč má permisi).
-     */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onVillagerInteract(PlayerInteractEntityEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) {
@@ -76,9 +70,6 @@ public final class VillagerListener implements Listener {
         }
     }
 
-    /**
-     * Položení sebraného vesničana z hlavy zpět do světa.
-     */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHeadPlace(PlayerInteractEvent event) {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND) {
@@ -103,10 +94,6 @@ public final class VillagerListener implements Listener {
         }
     }
 
-    /**
-     * Při otevření obchodování přidá spodní Reset Trade (pokud je zapnutý v configu).
-     * Vždy zobrazuje podle permise konkrétního hráče, aniž by měnil entitu pro ostatní.
-     */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onMerchantOpen(InventoryOpenEvent event) {
         if (!(event.getInventory() instanceof MerchantInventory merchantInventory)) {
@@ -135,9 +122,6 @@ public final class VillagerListener implements Listener {
         merchantInventory.getMerchant().setRecipes(recipes);
     }
 
-    /**
-     * Reakce na kliknutí (výběr) spodního Reset Trade v levém seznamu obchodů.
-     */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTradeSelect(TradeSelectEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) {
@@ -159,23 +143,18 @@ public final class VillagerListener implements Listener {
         handleMerchantResetClick(player, merchantInv);
     }
 
-    /**
-     * Pojistka pro kliknutí na samotný slot výsledku nebo položky Reset Trade v obchodním GUI.
-     */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onMerchantSlotClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) {
             return;
         }
 
-        // 1. Obsluha našeho /villager GUI
         if (event.getInventory().getHolder() instanceof VillagerGuiManager.VillagerGuiHolder holder) {
             event.setCancelled(true);
             handleVillagerGuiClick(player, holder, event.getRawSlot());
             return;
         }
 
-        // 2. Pojistka v MerchantInventory (aby nikdo nevytáhl reset item)
         if (event.getInventory() instanceof MerchantInventory merchantInv) {
             MerchantRecipe selected = merchantInv.getSelectedRecipe();
             if (villagerManager.isResetTradeRecipe(selected)) {
@@ -189,7 +168,7 @@ public final class VillagerListener implements Listener {
 
     private void handleMerchantResetClick(Player player, MerchantInventory merchantInv) {
         if (!player.hasPermission("clickvillagers.reset")) {
-            return; // Hráč bez permise -> po kliknutí se nic nestane
+            return;
         }
         if (!(merchantInv.getHolder() instanceof Villager villager)) {
             return;
@@ -200,11 +179,15 @@ public final class VillagerListener implements Listener {
             return;
         }
 
+        if (!villagerManager.consumeResetCostIfNeeded(player)) {
+            return;
+        }
+
         if (villagerManager.resetVillagerTrades(villager)) {
+            villagerManager.executeResetCommands(player);
             villagerManager.playConfiguredSound(player, "reset-trade.sound");
             textUtil.send(player, "messages.trades-reset-success");
             player.closeInventory();
-            // Znovu otevře aktualizované obchody pro hráče, aby hned viděl nové nabídky
             Bukkit.getScheduler().runTask(plugin, () -> {
                 if (villager.isValid()) {
                     player.openMerchant(villager, true);
@@ -233,7 +216,11 @@ public final class VillagerListener implements Listener {
                 textUtil.send(player, "messages.trades-locked-cannot-reset");
                 return;
             }
+            if (!villagerManager.consumeResetCostIfNeeded(player)) {
+                return;
+            }
             if (villagerManager.resetVillagerTrades(villager)) {
+                villagerManager.executeResetCommands(player);
                 villagerManager.playConfiguredSound(player, "villager-gui.items.reset.sound");
                 textUtil.send(player, "messages.trades-reset-success");
                 guiManager.openGui(player, villager);
