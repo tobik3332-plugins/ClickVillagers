@@ -173,11 +173,10 @@ villager-gui:
 # ==============================================================================
 # Nastavení hlavy sebraného vesničana v inventáři (Plain skin podle profese)
 # ==============================================================================
-# Zde si můžeš upravit název, obecné lore i specifické lore a Base64 texturu
-# pro každou profesi zvlášť (hodnoty z minecraft-heads.com -> Value / Base64).
+# Zdroj pro plains profese: https://minecraft-heads.com/custom-heads/tag/villager-plains
+# Vlož sem Base64 řetězec (Value) pro jednotlivé profese:
 pickup-item:
   name: "&eVesničan &8(&f{profession}&8)"
-  # Společné řádky lore pro všechny vesničany (lze použít {profession}, {level}, {locked})
   lore:
     - "&7Profese: &f{profession}"
     - "&7Úroveň: &f{level}"
@@ -192,74 +191,74 @@ pickup-item:
       display-name: "Nezaměstnaný"
       base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
       extra-lore:
-        - "&8» Základní vesničan bez profese"
+        - "&8» Plains vesničan bez profese"
     NITWIT:
       display-name: "Nitwit"
       base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
       extra-lore:
-        - "&8» Nemůže získat žádnou profesi"
+        - "&8» Plains nitwit bez profese"
     ARMORER:
       display-name: "Zbrojíř (Armorer)"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      base64: ""
       extra-lore:
-        - "&8» Vyrábí brnění a štíty"
+        - "&8» Plains zbrojíř"
     BUTCHER:
       display-name: "Řezník (Butcher)"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      base64: ""
       extra-lore:
-        - "&8» Obchoduje s masem a jídlem"
+        - "&8» Plains řezník"
     CARTOGRAPHER:
       display-name: "Kartograf (Cartographer)"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      base64: ""
       extra-lore:
-        - "&8» Prodává mapy pokladů a prapory"
+        - "&8» Plains kartograf"
     CLERIC:
       display-name: "Klerik (Cleric)"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      base64: ""
       extra-lore:
-        - "&8» Magické předměty a lektvary"
+        - "&8» Plains klerik"
     FARMER:
       display-name: "Farmář (Farmer)"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      base64: ""
       extra-lore:
-        - "&8» Plodiny, chléb a zlaté mrkve"
+        - "&8» Plains farmář"
     FISHERMAN:
       display-name: "Rybář (Fisherman)"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      base64: ""
       extra-lore:
-        - "&8» Ryby, pruty a táboráky"
+        - "&8» Plains rybář"
     FLETCHER:
       display-name: "Šípař (Fletcher)"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      base64: ""
       extra-lore:
-        - "&8» Luky, kuše a šípy"
+        - "&8» Plains šípař"
     LEATHERWORKER:
       display-name: "Koželuh (Leatherworker)"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      base64: ""
       extra-lore:
-        - "&8» Kožená zbroj a sedla"
+        - "&8» Plains koželuh"
     LIBRARIAN:
       display-name: "Knihovník (Librarian)"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      base64: ""
       extra-lore:
-        - "&8» Očarované knihy a jmenovky"
+        - "&8» Plains knihovník"
     MASON:
       display-name: "Kameník (Mason)"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      base64: ""
       extra-lore:
-        - "&8» Stavební bloky, křemen a terakota"
+        - "&8» Plains kameník"
     SHEPHERD:
       display-name: "Pastýř (Shepherd)"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      base64: ""
       extra-lore:
-        - "&8» Vlna, barviva a postele"
+        - "&8» Plains pastýř"
     TOOLSMITH:
       display-name: "Nástrojář (Toolsmith)"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      base64: ""
       extra-lore:
-        - "&8» Krumpáče, sekery a lopaty"
+        - "&8» Plains nástrojář"
     WEAPONSMITH:
       display-name: "Zbraňář (Weaponsmith)"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      base64: ""
       extra-lore:
-        - "&8» Meče a bojové sekery"
+        - "&8» Plains zbraňář"
