@@ -1,0 +1,248 @@
+package cz.clickvillagers.manager;
+
+import cz.clickvillagers.ClickVillagersPlugin;
+import cz.clickvillagers.util.ItemBuilder;
+import cz.clickvillagers.util.TextUtil;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
+import org.bukkit.Sound;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.MerchantRecipe;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+public final class VillagerManager {
+
+    private final ClickVillagersPlugin plugin;
+    private final TextUtil textUtil;
+    private final ItemBuilder itemBuilder;
+
+    private final NamespacedKey lockedKey;
+    private final NamespacedKey villagerDataKey;
+    private final NamespacedKey resetMarkerKey;
+
+    public VillagerManager(ClickVillagersPlugin plugin, TextUtil textUtil, ItemBuilder itemBuilder) {
+        this.plugin = plugin;
+        this.textUtil = textUtil;
+        this.itemBuilder = itemBuilder;
+        this.lockedKey = new NamespacedKey(plugin, "trades_locked");
+        this.villagerDataKey = new NamespacedKey(plugin, "villager_snapshot");
+        this.resetMarkerKey = new NamespacedKey(plugin, "reset_trade_marker");
+    }
+
+    public void reload() {
+        // Žádný stav v RAM není potřeba čistit, vše se čte přímo z configu a PDC
+    }
+
+    public boolean isLocked(Villager villager) {
+        Byte val = villager.getPersistentDataContainer().get(lockedKey, PersistentDataType.BYTE);
+        return val != null && val == (byte) 1;
+    }
+
+    public void setLocked(Villager villager, boolean locked) {
+        PersistentDataContainer pdc = villager.getPersistentDataContainer();
+        if (locked) {
+            pdc.set(lockedKey, PersistentDataType.BYTE, (byte) 1);
+        } else {
+            pdc.remove(lockedKey);
+        }
+    }
+
+    public boolean isResetTradeRecipe(MerchantRecipe recipe) {
+        if (recipe == null) {
+            return false;
+        }
+        ItemStack result = recipe.getResult();
+        if (!result.hasItemMeta()) {
+            return false;
+        }
+        Byte marker = result.getItemMeta().getPersistentDataContainer().get(resetMarkerKey, PersistentDataType.BYTE);
+        return marker != null && marker == (byte) 1;
+    }
+
+    public MerchantRecipe createResetTradeRecipe(Villager villager, boolean hasPermission) {
+        ConfigurationSection section = plugin.getConfig().getConfigurationSection("reset-trade");
+        if (section == null || !section.getBoolean("enabled", true)) {
+            return null;
+        }
+
+        boolean locked = isLocked(villager);
+        String loreKey = !hasPermission ? "lore-no-permission" : (locked ? "lore-locked" : "lore-unlocked");
+
+        ItemStack ing1 = itemBuilder.buildFromSection(section.getConfigurationSection("ingredient-1"), loreKey, Map.of());
+        ItemStack ing2 = itemBuilder.buildFromSection(section.getConfigurationSection("ingredient-2"), "lore", Map.of());
+        ItemStack result = itemBuilder.buildFromSection(section.getConfigurationSection("result"), loreKey, Map.of());
+
+        ItemMeta resultMeta = result.getItemMeta();
+        if (resultMeta != null) {
+            resultMeta.getPersistentDataContainer().set(resetMarkerKey, PersistentDataType.BYTE, (byte) 1);
+            result.setItemMeta(resultMeta);
+        }
+
+        MerchantRecipe recipe = new MerchantRecipe(result, 0, Integer.MAX_VALUE, false, 0, 0.0f);
+        recipe.addIngredient(ing1);
+        if (ing2 != null && !ing2.getType().isAir()) {
+            recipe.addIngredient(ing2);
+        }
+        return recipe;
+    }
+
+    public boolean resetVillagerTrades(Villager villager) {
+        if (isLocked(villager)) {
+            return false;
+        }
+
+        Villager.Profession profession = villager.getProfession();
+        int level = villager.getVillagerLevel();
+        int exp = villager.getVillagerExperience();
+
+        villager.setRecipes(List.of());
+        villager.setVillagerExperience(0);
+        villager.setVillagerLevel(1);
+
+        if (profession != Villager.Profession.NONE && profession != Villager.Profession.NITWIT) {
+            villager.setProfession(Villager.Profession.NONE);
+            villager.setProfession(profession);
+            if (level > 1) {
+                villager.setVillagerLevel(level);
+            }
+            if (exp > 0) {
+                villager.setVillagerExperience(exp);
+            }
+        }
+        return true;
+    }
+
+    public ItemStack createVillagerHeadItem(Villager villager) {
+        Villager.Profession profession = villager.getProfession();
+        String profKey = getProfessionKey(profession);
+        String path = "pickup-item.professions." + profKey;
+
+        String displayNameProf = plugin.getConfig().getString(path + ".display-name", profKey);
+        String base64 = plugin.getConfig().getString(path + ".base64", "");
+        List<String> extraLoreRaw = plugin.getConfig().getStringList(path + ".extra-lore");
+
+        boolean locked = isLocked(villager);
+        String lockedText = locked
+                ? plugin.getConfig().getString("pickup-item.locked-text", "&cUzamčeno")
+                : plugin.getConfig().getString("pickup-item.unlocked-text", "&aOdemčeno");
+
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("{profession}", displayNameProf);
+        placeholders.put("{level}", String.valueOf(villager.getVillagerLevel()));
+        placeholders.put("{locked}", lockedText);
+
+        Component itemName = textUtil.parse(plugin.getConfig().getString("pickup-item.name", "&eVesničan"), placeholders);
+        List<Component> lore = new ArrayList<>();
+        lore.addAll(textUtil.parseList(plugin.getConfig().getStringList("pickup-item.lore"), placeholders));
+        lore.addAll(textUtil.parseList(extraLoreRaw, placeholders));
+
+        ItemStack head = itemBuilder.createSkull(base64, itemName, lore);
+        ItemMeta meta = head.getItemMeta();
+        if (meta != null) {
+            byte[] serialized = Bukkit.getUnsafe().serializeEntity(villager);
+            String encodedEntity = Base64.getEncoder().encodeToString(serialized);
+            meta.getPersistentDataContainer().set(villagerDataKey, PersistentDataType.STRING, encodedEntity);
+            head.setItemMeta(meta);
+        }
+        return head;
+    }
+
+    public boolean isVillagerHeadItem(ItemStack stack) {
+        if (stack == null || !stack.hasItemMeta()) {
+            return false;
+        }
+        return stack.getItemMeta().getPersistentDataContainer().has(villagerDataKey, PersistentDataType.STRING);
+    }
+
+    public boolean spawnVillagerFromItem(ItemStack stack, Location spawnLocation) {
+        if (!isVillagerHeadItem(stack) || spawnLocation.getWorld() == null) {
+            return false;
+        }
+        String encoded = stack.getItemMeta().getPersistentDataContainer().get(villagerDataKey, PersistentDataType.STRING);
+        if (encoded == null || encoded.isEmpty()) {
+            return false;
+        }
+
+        byte[] data = Base64.getDecoder().decode(encoded);
+        var entity = Bukkit.getUnsafe().deserializeEntity(data, spawnLocation.getWorld(), true);
+        if (!(entity instanceof Villager villager)) {
+            return false;
+        }
+
+        // Vždy Plain typ vzhledu dle požadavku
+        villager.setVillagerType(Villager.Type.PLAINS);
+        villager.spawnAt(spawnLocation);
+        return true;
+    }
+
+    public void pickupVillagerToPlayer(Player player, Villager villager) {
+        if (!villager.isValid() || villager.isDead()) {
+            return;
+        }
+        if (!villager.isAdult() && !plugin.getConfig().getBoolean("settings.allow-baby-pickup", false)) {
+            textUtil.send(player, "messages.cannot-pickup-baby");
+            return;
+        }
+        if (player.getInventory().firstEmpty() == -1) {
+            textUtil.send(player, "messages.inventory-full");
+            return;
+        }
+
+        String profName = getProfessionDisplayName(villager.getProfession());
+        ItemStack head = createVillagerHeadItem(villager);
+        villager.remove();
+        player.getInventory().addItem(head);
+
+        textUtil.send(player, "messages.villager-picked-up", Map.of("{profession}", profName));
+    }
+
+    public String getProfessionKey(Villager.Profession profession) {
+        if (profession == null) {
+            return "NONE";
+        }
+        NamespacedKey key = Registry.VILLAGER_PROFESSION.getKey(profession);
+        return key != null ? key.getKey().toUpperCase(Locale.ROOT) : "NONE";
+    }
+
+    public String getProfessionDisplayName(Villager.Profession profession) {
+        String key = getProfessionKey(profession);
+        return plugin.getConfig().getString("pickup-item.professions." + key + ".display-name", key);
+    }
+
+    public void playConfiguredSound(Player player, String basePath) {
+        ConfigurationSection soundSec = plugin.getConfig().getConfigurationSection(basePath);
+        if (soundSec == null || !soundSec.getBoolean("enabled", false)) {
+            return;
+        }
+        String soundName = soundSec.getString("type", "UI_BUTTON_CLICK");
+        float volume = (float) soundSec.getDouble("volume", 1.0);
+        float pitch = (float) soundSec.getDouble("pitch", 1.0);
+
+        NamespacedKey key = NamespacedKey.minecraft(soundName.toLowerCase(Locale.ROOT).replace('_', '.'));
+        Sound sound = Registry.SOUNDS.get(key);
+        if (sound == null) {
+            try {
+                sound = Sound.valueOf(soundName.toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException ignored) {
+                plugin.getLogger().warning("Neplatný zvuk v config.yml: " + soundName);
+                return;
+            }
+        }
+        player.playSound(player.getLocation(), sound, volume, pitch);
+    }
+}
