@@ -173,92 +173,91 @@ villager-gui:
 # ==============================================================================
 # Nastavení hlavy sebraného vesničana v inventáři (Plain skin podle profese)
 # ==============================================================================
-# Zdroj pro plains profese: https://minecraft-heads.com/custom-heads/tag/villager-plains
-# Vlož sem Base64 řetězec (Value) pro jednotlivé profese:
+# Reference: https://minecraft-heads.com/custom-heads/tag/villager-plains
 pickup-item:
-  name: "&eVesničan &8(&f{profession}&8)"
+  name: "&eVillager &8(&f{profession}&8)"
   lore:
-    - "&7Profese: &f{profession}"
-    - "&7Úroveň: &f{level}"
-    - "&7Stav obchodů: {locked}"
+    - "&7Profession: &f{profession}"
+    - "&7Level: &f{level}"
+    - "&7Trades status: {locked}"
     - ""
-    - "&aPolož na zem pro vyvolání vesničana."
-  locked-text: "&cUzamčeno"
-  unlocked-text: "&aOdemčeno"
+    - "&aPlace on ground to spawn villager."
+  locked-text: "&cLocked"
+  unlocked-text: "&aUnlocked"
 
   professions:
     NONE:
-      display-name: "Nezaměstnaný"
+      display-name: "Unemployed"
       base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
       extra-lore:
-        - "&8» Plains vesničan bez profese"
+        - "&8» Plains Unemployed"
     NITWIT:
       display-name: "Nitwit"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDFiODMwZWI0MDgyYWNlYzgzNmJjODM1ZTQwYTExMjgyYmI1MTE5MzMxNWY5MTE4NDMzN2U4ZDM1NTU1ODMifX19"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZGMxNWI3NGJlOGI1N2MzNjc1MWY4NzA0YzUzZDUwNzQ0M2U5NTQzNzkzYTAzNTdiNWExNDBiMmQzY2Y0N2QifX19"
       extra-lore:
-        - "&8» Plains nitwit bez profese"
+        - "&8» Plains Nitwit"
     ARMORER:
-      display-name: "Zbrojíř (Armorer)"
-      base64: ""
+      display-name: "Armorer"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNmI0NmJjYzY0YmM2ZWI4ZjU2YjQ2YTk5MjcyYzU3NzJlOGE5YjE1MTI5MjYyZjY2OWM1YzkyMGI5OGZiMzIyIn19fQ=="
       extra-lore:
-        - "&8» Plains zbrojíř"
+        - "&8» Plains Armorer"
     BUTCHER:
-      display-name: "Řezník (Butcher)"
-      base64: ""
+      display-name: "Butcher"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNWM5ZDhhM2VlOGQyMTYyZDZkOWQ4OTQ4NmE5NWZhZDE2M2QxMjU2ZmFkZDBiOTJmMjE3YjllOWQwYWNiY2MifX19"
       extra-lore:
-        - "&8» Plains řezník"
+        - "&8» Plains Butcher"
     CARTOGRAPHER:
-      display-name: "Kartograf (Cartographer)"
-      base64: ""
+      display-name: "Cartographer"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTc5NDI1Y2Q4MWE5ZmQ1NjcyNWQxNzY4NzU0ZmE1Mjg5YzA1NzRhZDBiM2M0NDZkNGIzYzg4NDY0ZDE5YzkifX19"
       extra-lore:
-        - "&8» Plains kartograf"
+        - "&8» Plains Cartographer"
     CLERIC:
-      display-name: "Klerik (Cleric)"
-      base64: ""
+      display-name: "Cleric"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzJmZmJlNWE2M2U1YTg3OWZjMzUyN2Y0MDcyNjI3NmY1NzRhZWM5N2M1YmJlNjc3ODk5ZDZlZWM5ZmMyZjUifX19"
       extra-lore:
-        - "&8» Plains klerik"
+        - "&8» Plains Cleric"
     FARMER:
-      display-name: "Farmář (Farmer)"
-      base64: ""
+      display-name: "Farmer"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOTYzZmY1NGZlZWM0YzM5YWRkZjY1YjVhOTc1ZmM3YTRjN2IwNmEzYzU1NzQzNGU5MzVlYjNkNjc1ZTM5MjgifX19"
       extra-lore:
-        - "&8» Plains farmář"
+        - "&8» Plains Farmer"
     FISHERMAN:
-      display-name: "Rybář (Fisherman)"
-      base64: ""
+      display-name: "Fisherman"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZWEwYzM1ZmMxNDQ0Zjk3MGY3NTZiODk4MzQxYjRlOGNmYjhlN2Q4MjI4NDdlYTIzY2FkYmIwN2I3MmY1NCJ9fX0="
       extra-lore:
-        - "&8» Plains rybář"
+        - "&8» Plains Fisherman"
     FLETCHER:
-      display-name: "Šípař (Fletcher)"
-      base64: ""
+      display-name: "Fletcher"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNjY2NzVmMmYwOWRjNDk5MWQ0YmFjZjY2YjY5OTVmOWFlN2JlY2VmNjE5NzM3ZmVjYzE0NDY2MTk3MjEifX19"
       extra-lore:
-        - "&8» Plains šípař"
+        - "&8» Plains Fletcher"
     LEATHERWORKER:
-      display-name: "Koželuh (Leatherworker)"
-      base64: ""
+      display-name: "Leatherworker"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOGY4ZWJkYmNjYjU2MjhmZjQ1N2MzZWI0YjI3YmRlOTRmNWIzNDczNDM1MzRmNTdmNzA1MzhlZWVkZWYwIn19fQ=="
       extra-lore:
-        - "&8» Plains koželuh"
+        - "&8» Plains Leatherworker"
     LIBRARIAN:
-      display-name: "Knihovník (Librarian)"
-      base64: ""
+      display-name: "Librarian"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODg3NTRhOGI4MGYyYTRiYTBhMmI2OTRiMDg0Mzk5MTY1ZjE0YWRkOWJlODVjNmM3NzQzZWI3NDFhYzkifX19"
       extra-lore:
-        - "&8» Plains knihovník"
+        - "&8» Plains Librarian"
     MASON:
-      display-name: "Kameník (Mason)"
-      base64: ""
+      display-name: "Mason"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDRkZDE4NjA2MjQ5YjQ1ZTZlZGE4YjM5NzRlYjQ0ZjNkNmNkNjMzZWNkOTdkNDUyOWVkYWI0ZjI0Y2VkIn19fQ=="
       extra-lore:
-        - "&8» Plains kameník"
+        - "&8» Plains Mason"
     SHEPHERD:
-      display-name: "Pastýř (Shepherd)"
-      base64: ""
+      display-name: "Shepherd"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMWEyYmY5YTkwMzI1Y2Y0YzQ1ZWQ1ODJlMmY1MzEyMWE3ZDMwMTUzZjA4MTRlNDM4YTk0NDk2NTdmZjUifX19"
       extra-lore:
-        - "&8» Plains pastýř"
+        - "&8» Plains Shepherd"
     TOOLSMITH:
-      display-name: "Nástrojář (Toolsmith)"
-      base64: ""
+      display-name: "Toolsmith"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOWI0ZTFmOTNlN2M5MGUzZmNlN2E5ZmU2ZDI4Y2EwMDFiMTk1MmZlYjU5Y2JjYjY1NDk4YjYyMDUxYiJ9fX0="
       extra-lore:
-        - "&8» Plains nástrojář"
+        - "&8» Plains Toolsmith"
     WEAPONSMITH:
-      display-name: "Zbraňář (Weaponsmith)"
-      base64: ""
+      display-name: "Weaponsmith"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2JlYTU3MmJlYzQyYzM2Njg0Mjg1NWM3ZTYyNzgxMmZmMzQzODUzYjE3MGY5Mzg5YTIzNGFjNjllOTYifX19"
       extra-lore:
-        - "&8» Plains zbraňář"
+        - "&8» Plains Weaponsmith"
