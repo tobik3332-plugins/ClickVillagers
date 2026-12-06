@@ -11,24 +11,24 @@
 # ==============================================================================
 
 messages:
-  prefix: "&8[&aClickVillagers&8] &r"
+  prefix: "&8[&cVillagers&8] &r"
   no-permission: "{prefix}&cNa tuto akci nemáš oprávnění."
   player-only: "{prefix}&cTento příkaz může použít pouze hráč."
   reloaded: "{prefix}&aKonfigurace byla úspěšně znovu načtena."
   usage-main: "{prefix}&ePoužití: &f/clickvillagers reload"
-  no-villager-in-sight: "{prefix}&cNedíváš se na žádného vesničana (max. {distance} bloků)."
-  villager-picked-up: "{prefix}&aSebral jsi vesničana (&f{profession}&a) do inventáře."
-  villager-placed: "{prefix}&aPoložil jsi vesničana (&f{profession}&a)."
-  inventory-full: "{prefix}&cMáš plný inventář! Vesničana nelze sebrat."
-  trades-reset-success: "{prefix}&aNabídky vesničana byly úspěšně resetovány."
-  trades-locked-cannot-reset: "{prefix}&cTento vesničan má uzamčené obchody! Pro reset je nejprve odemkni."
-  not-enough-reset-price: "{prefix}&cNemáš dostatek prostředků pro resetování obchodů (&f{amount}x {item}&c)."
-  not-enough-reset-xp: "{prefix}&cNemáš dostatek XP pro resetování obchodů (&f{amount} {mode}&c)."
-  not-enough-reset-money: "{prefix}&cNemáš dostatek peněz pro resetování obchodů (&f{amount}&c)."
-  vault-not-available: "{prefix}&cVault ekonomika není na serveru dostupná."
-  villager-locked: "{prefix}&eObchody vesničana byly &cUZAMČENY&e."
-  villager-unlocked: "{prefix}&eObchody vesničana byly &aODEMČENY&e."
-  cannot-pickup-baby: "{prefix}&cMalé vesničany nelze sebrat."
+  no-villager-in-sight: "{prefix}&7Nedíváš se na žádného vesničana" #(max. {distance} bloků)."
+  villager-picked-up: "{prefix}&7Vesničan &c{profession}&7 byl sebrán." #do inventáře."
+  villager-placed: "{prefix}&7Vesničan byl položen."
+  inventory-full: "{prefix}&7Máš plný inventář! Vesničana nelze sebrat."
+  trades-reset-success: "{prefix}&7Nabídky vesničana byly úspěšně resetovány."
+  trades-locked-cannot-reset: "{prefix}&7Tento vesničan má uzamčené obchody! Pro reset je nejprve odemkni."
+  not-enough-reset-price: "{prefix}&7Nemáš dostatek prostředků pro resetování obchodů (&f{amount}x {item}&c)."
+  not-enough-reset-xp: "{prefix}&7Nemáš dostatek XP pro resetování obchodů (&c{amount} {mode}&7)."
+  not-enough-reset-money: "{prefix}&7Nemáš dostatek peněz pro resetování obchodů (&c{amount}&7)."
+  vault-not-available: "{prefix}&4Vault ekonomika není na serveru dostupná."
+  villager-locked: "{prefix}&7Vesničan byl &c&lUzamčen."
+  villager-unlocked: "{prefix}&7Vesničan byl &a&lOdemčen."
+  cannot-pickup-baby: "{prefix}&7Malé vesničany nelze sebrat."
 
 settings:
   # Maximální vzdálenost v blocích, na kterou příkaz /villager najde vesničana
@@ -43,10 +43,10 @@ settings:
   #   type: "XP"    -> bere XP (xp-mode: "LEVELS" pro levely nebo "POINTS" pro celkové XP body)
   #   type: "VAULT" -> bere peníze přes Vault ekonomiku (amount může být i desetinné číslo, např. 250.0)
   reset-price:
-    enabled: false
-    type: "ITEM"
-    material: "EMERALD"
-    amount: 1
+    enabled: true
+    type: "XP"
+    #material: "EMERALD"
+    amount: 2
     xp-mode: "LEVELS"
 
   # Příkazy vykonané při úspěšném resetu vesničana s oprávněním konzole (bez plnění konzole).
@@ -62,51 +62,63 @@ reset-trade:
   enabled: true
   # 1. vstupní slot (levý)
   ingredient-1:
-    material: "BARRIER"
+    material: "anvil"
     amount: 1
-    name: "&c&lResetovat obchody"
+    name: "&c&lResetovat "
     lore-unlocked:
-      - "&7Klikni pro okamžité obnovení"
-      - "&7všech obchodních nabídek vesničana."
+      - "&7Klikni pro okamžité resetování"
+      - "&7všech obchodů vesničana."
       - ""
-      - "&aStav: &lODEMČENO"
+      - "&7Stav: &aUnlocked"
+      - ""
       - "&eKlikni pro reset!"
     lore-locked:
       - "&7Obchody tohoto vesničana jsou"
       - "&7momentálně uzamčeny."
       - ""
-      - "&cStav: &lUZAMČENO"
+      - "&7Stav: &cLocked"
+      - ""
       - "&7Pro reset je nejprve odemkni."
     lore-no-permission:
       - "&cNemáš oprávnění resetovat"
-      - "&cobchody tohoto vesničana."
+      - "&cobchody vesničanů."
   # 2. vstupní slot (prostřední - pro vypnutí nastav material: "AIR")
   ingredient-2:
-    material: "AIR"
-    amount: 1
-    name: "&7"
-    lore: []
+    material: "experience_bottle"
+    amount: 2
+    name: "&c&lCena"
+    lore:
+      - "&7Pro resetování obchodů"
+      - '&7potřebuješ: &f<sprite:"minecraft:items":item/experience_bottle>&a2x'
+      #- ""
+      #- '&f<sprite:"minecraft:items":item/experience_bottle>&a2x'
+    
   # Výstupní slot (pravý - po kliknutí nevydá žádný item, ale provede reset)
   result:
-    material: "BARRIER"
+    material: "anvil"
     amount: 1
-    name: "&c&lResetovat obchody"
+    name: "&c&lResetovat "
     lore-unlocked:
-      - "&7Klikni na tento obchod pro"
-      - "&7resetování nabídek vesničana."
+      - "&7Klikni pro okamžité resetování"
+      - "&7všech obchodů vesničana."
       - ""
-      - "&aStav: &lODEMČENO"
+      - "&7Stav: &aUnlocked"
+      - ""
+      - "&eKlikni pro reset!"
     lore-locked:
-      - "&7Nelze resetovat, obchody"
-      - "&7jsou uzamčené."
+      - "&7Obchody tohoto vesničana jsou"
+      - "&7momentálně uzamčeny."
       - ""
-      - "&cStav: &lUZAMČENO"
+      - "&7Stav: &cLocked"
+      - ""
+      - "&7Pro reset je nejprve odemkni."
     lore-no-permission:
-      - "&cNemáš oprávnění resetovat obchody."
+      - "&cNemáš oprávnění resetovat"
+      - "&cobchody vesničanů."
   sound:
     enabled: true
     # Název Minecraft zvuku (např. UI_BUTTON_CLICK, ENTITY_EXPERIENCE_ORB_PICKUP, BLOCK_ANVIL_USE)
-    type: "ENTITY_EXPERIENCE_ORB_PICKUP"
+    type: "ENTITY.EXPERIENCE.ORB.PICKUP"
     volume: 1.0
     pitch: 1.2
 
@@ -114,10 +126,10 @@ reset-trade:
 # GUI pro příkaz /villager (plně upravitelné)
 # ==============================================================================
 villager-gui:
-  title: "&8Správa vesničana &7({profession})"
+  title: "&fSpráva vesničana &7({profession})"
   size: 27
   filler:
-    enabled: true
+    enabled: false
     material: "GRAY_STAINED_GLASS_PANE"
     name: " "
     lore: []
@@ -125,20 +137,24 @@ villager-gui:
     reset:
       enabled: true
       slot: 11
-      material: "SUNFLOWER"
-      name: "&e&lResetovat obchody"
+      material: "ANVIL"
+      name: "&c&lResetovat"
       lore-unlocked:
-        - "&7Resetuje aktuální nabídky vesničana."
+        - "&7Klikni pro okamžité resetování"
+        - "&7všech obchodů vesničana."
         - ""
-        - "&aStav obchodů: &lODEMČENO"
+        - "&7Stav: &aUnlocked"
+        - ""
         - "&eKlikni pro reset!"
       lore-locked:
-        - "&7Obchody jsou uzamčené."
-        - "&7Nejprve je odemkni tlačítkem vedle."
+        - "&7Obchody tohoto vesničana jsou"
+        - "&7momentálně uzamčeny."
         - ""
-        - "&cStav obchodů: &lUZAMČENO"
+        - "&7Stav: &cLocked"
+        - ""
+        - "&7Pro reset je nejprve odemkni."
       lore-no-permission:
-        - "&cNemáš oprávnění (clickvillagers.reset)."
+        - "&cNa toto nemáš právo."
       sound:
         enabled: true
         type: "ENTITY_EXPERIENCE_ORB_PICKUP"
@@ -149,20 +165,20 @@ villager-gui:
       slot: 13
       material-unlocked: "LIME_DYE"
       material-locked: "RED_DYE"
-      name-unlocked: "&aObchody: ODEMČENÉ"
-      name-locked: "&cObchody: UZAMČENÉ"
+      name-unlocked: "&a&lOdemčeno ✔"
+      name-locked: "&c&lUzamčeno ❌"
       lore-unlocked:
         - "&7Obchody lze nyní resetovat."
         - "&7Stále se normálně doplňují"
         - "&7a hráči mohou obchodovat."
         - ""
-        - "&eKlikni pro UZAMČENÍ obchodů."
+        - "&eKlikni pro uzamčení&e obchodů."
       lore-locked:
         - "&7Obchody jsou chráněny proti resetu"
         - "&7a nezmění se ani při zničení stolku."
         - "&7Doplňování zásob funguje normálně."
         - ""
-        - "&eKlikni pro ODEMČENÍ obchodů."
+        - "&eKlikni pro odemčení&e obchodů."
       sound:
         enabled: true
         type: "BLOCK_LEVER_CLICK"
@@ -179,7 +195,7 @@ villager-gui:
         - ""
         - "&eKlikni pro sebrání!"
       lore-no-permission:
-        - "&cNemáš oprávnění."
+        - "&cNa toto nemáš právo."
       sound:
         enabled: true
         type: "ENTITY_ITEM_PICKUP"
@@ -209,71 +225,71 @@ pickup-item:
         - "&r"
     NITWIT:
       display-name: "Nitwit"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZGMxNWI3NGJlOGI1N2MzNjc1MWY4NzA0YzUzZDUwNzQ0M2U5NTQzNzkzYTAzNTdiNWExNDBiMmQzY2Y0N2QifX19"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDE0YmZmMWEzOGM5MTU0ZTVlYzg0Y2U1Y2YwMGM1ODc2OGUwNjhlYjQyYjJkODlhNmJiZDI5Nzg3NTkwMTA2YiJ9fX0="
       extra-lore:
         - "&r"
     ARMORER:
       display-name: "Armorer"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNmI0NmJjYzY0YmM2ZWI4ZjU2YjQ2YTk5MjcyYzU3NzJlOGE5YjE1MTI5MjYyZjY2OWM1YzkyMGI5OGZiMzIyIn19fQ=="
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjUyMmRiOTJmMTg4ZWJjNzcxM2NmMzViNGNiYWVkMWNmZTI2NDJhNTk4NmMzYmRlOTkzZjVjZmIzNzI3NjY0YyJ9fX0="
       extra-lore:
         - "&r"
     BUTCHER:
       display-name: "Butcher"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNWM5ZDhhM2VlOGQyMTYyZDZkOWQ4OTQ4NmE5NWZhZDE2M2QxMjU2ZmFkZDBiOTJmMjE3YjllOWQwYWNiY2MifX19"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzY3NzRkMmRmNTE1ZWNlYWU5ZWVkMjkxYzFiNDBmOTRhZGY3MWRmMGFiODFjNzE5MTQwMmUxYTQ1YjNhMjA4NyJ9fX0="
       extra-lore:
         - "&r"
     CARTOGRAPHER:
       display-name: "Cartographer"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTc5NDI1Y2Q4MWE5ZmQ1NjcyNWQxNzY4NzU0ZmE1Mjg5YzA1NzRhZDBiM2M0NDZkNGIzYzg4NDY0ZDE5YzkifX19"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOTQyNDhkZDA2ODAzMDVhZDczYjIxNGU4YzZiMDAwOTRlMjdhNGRkZDgwMzQ2NzY5MjFmOTA1MTMwYjg1OGJkYiJ9fX0="
       extra-lore:
         - "&r"
     CLERIC:
       display-name: "Cleric"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzJmZmJlNWE2M2U1YTg3OWZjMzUyN2Y0MDcyNjI3NmY1NzRhZWM5N2M1YmJlNjc3ODk5ZDZlZWM5ZmMyZjUifX19"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTg4NTZlYWFmYWQ5NmQ3NmZhM2I1ZWRkMGUzYjVmNDVlZTQ5YTMwNjczMDZhZDk0ZGY5YWIzYmQ1YjJkMTQyZCJ9fX0="
       extra-lore:
         - "&r"
     FARMER:
       display-name: "Farmer"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOTYzZmY1NGZlZWM0YzM5YWRkZjY1YjVhOTc1ZmM3YTRjN2IwNmEzYzU1NzQzNGU5MzVlYjNkNjc1ZTM5MjgifX19"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTVhMGIwN2UzNmVhZmRlY2YwNTljOGNiMTM0YTdiZjBhMTY3ZjkwMDk2NmYxMDk5MjUyZDkwMzI3NjQ2MWNjZSJ9fX0="
       extra-lore:
         - "&r"
     FISHERMAN:
       display-name: "Fisherman"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZWEwYzM1ZmMxNDQ0Zjk3MGY3NTZiODk4MzQxYjRlOGNmYjhlN2Q4MjI4NDdlYTIzY2FkYmIwN2I3MmY1NCJ9fX0="
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWMxNWU1ZmI1NmZhMTZiMDc0N2IxYmNiMDUzMzVmNTVkMWZhMzE1NjFjMDgyYjVlMzY0M2RiNTU2NTQxMDg1MiJ9fX0="
       extra-lore:
         - "&r"
     FLETCHER:
       display-name: "Fletcher"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNjY2NzVmMmYwOWRjNDk5MWQ0YmFjZjY2YjY5OTVmOWFlN2JlY2VmNjE5NzM3ZmVjYzE0NDY2MTk3MjEifX19"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMTc1MzJlOTBjNTczYTM5NGM3ODAyYWE0MTU4MzA1ODAyYjU5ZTY3ZjJhMmI3ZTNmZDAzNjNhYTZlYTQyYjg0MSJ9fX0="
       extra-lore:
         - "&r"
     LEATHERWORKER:
       display-name: "Leatherworker"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOGY4ZWJkYmNjYjU2MjhmZjQ1N2MzZWI0YjI3YmRlOTRmNWIzNDczNDM1MzRmNTdmNzA1MzhlZWVkZWYwIn19fQ=="
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjc2Y2Y4YjczNzhlODg5Mzk1ZDUzOGU2MzU0YTE3YTNkZTZiMjk0YmI2YmY4ZGI5YzcwMTk1MWM2OGQzYzBlNiJ9fX0="
       extra-lore:
         - "&r"
     LIBRARIAN:
       display-name: "Librarian"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODg3NTRhOGI4MGYyYTRiYTBhMmI2OTRiMDg0Mzk5MTY1ZjE0YWRkOWJlODVjNmM3NzQzZWI3NDFhYzkifX19"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZTY2YTUzZmM3MDdjZTFmZjg4YTU3NmVmNDAyMDBjZThkNDlmYWU0YWNhZDFlM2IzNzg5YzdkMWNjMWNjNTQxYSJ9fX0="
       extra-lore:
         - "&r"
     MASON:
       display-name: "Mason"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDRkZDE4NjA2MjQ5YjQ1ZTZlZGE4YjM5NzRlYjQ0ZjNkNmNkNjMzZWNkOTdkNDUyOWVkYWI0ZjI0Y2VkIn19fQ=="
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMmMwMmMzZmZkNTcwNWFiNDg4YjMwNWQ1N2ZmMDE2OGUyNmRlNzBmZDNmNzM5ZTgzOTY2MWFiOTQ3ZGZmMzdiMSJ9fX0="
       extra-lore:
         - "&r"
     SHEPHERD:
       display-name: "Shepherd"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMWEyYmY5YTkwMzI1Y2Y0YzQ1ZWQ1ODJlMmY1MzEyMWE3ZDMwMTUzZjA4MTRlNDM4YTk0NDk2NTdmZjUifX19"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMTllMDRhNzUyNTk2ZjkzOWY1ODE5MzA0MTQ1NjFiMTc1NDU0ZDQ1YTA1MDY1MDFlN2QyNDg4Mjk1YTVkNWRlIn19fQ=="
       extra-lore:
         - "&r"
     TOOLSMITH:
       display-name: "Toolsmith"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOWI0ZTFmOTNlN2M5MGUzZmNlN2E5ZmU2ZDI4Y2EwMDFiMTk1MmZlYjU5Y2JjYjY1NDk4YjYyMDUxYiJ9fX0="
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2RmYTA3ZmQxMjQ0ZWI4OTQ1ZjRlZGVkZDAwNDI2NzUwYjc3ZWY1ZGZiYWYwM2VkNzc1NjMzNDU5ZWNlNDE1YSJ9fX0="
       extra-lore:
         - "&r"
     WEAPONSMITH:
       display-name: "Weaponsmith"
-      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2JlYTU3MmJlYzQyYzM2Njg0Mjg1NWM3ZTYyNzgxMmZmMzQzODUzYjE3MGY5Mzg5YTIzNGFjNjllOTYifX19"
+      base64: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNWU0MDliOTU4YmM0ZmUwNDVlOTVkMzI1ZTZlOTdhNTMzMTM3ZTMzZmVjNzA0MmFjMDI3YjMwYmI2OTNhOWQ0MiJ9fX0="
       extra-lore:
         - "&r"
